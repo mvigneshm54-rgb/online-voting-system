@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Online Voting System</title>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- QR Code -->
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial;
+}
+
+body{
+    background:#f2f2f2;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+}
+
+.container{
+    width:95%;
+    max-width:500px;
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+h1,h2{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+input,select,button{
+    width:100%;
+    padding:12px;
+    margin:10px 0;
+    border-radius:6px;
+    border:1px solid #ccc;
+}
+
+button{
+    background:#007bff;
+    color:white;
+    border:none;
+    cursor:pointer;
+    font-size:16px;
+}
+
+button:hover{
+    background:#0056b3;
+}
+
+canvas{
+    margin-top:20px;
+}
+
+#qr{
+    text-align:center;
+    margin-top:20px;
+}
+
+.success{
+    color:green;
+    text-align:center;
+    margin-top:10px;
+}
+
+@media(max-width:768px){
+
+    .container{
+        width:100%;
+        margin:10px;
+    }
+
+    h1{
+        font-size:24px;
+    }
+}
+
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+    <h1>🗳 Smart Online Voting System</h1>
+
+    <input type="text" id="name" placeholder="Enter Name">
+
+    <input type="text" id="aadhaar" placeholder="Enter Aadhaar Number">
+
+    <input type="email" id="email" placeholder="Enter Email">
+
+    <button onclick="generateOTP()">
+        Generate OTP
+    </button>
+
+    <input type="text" id="otpInput" placeholder="Enter OTP">
+
+    <select id="candidate">
+        <option>Candidate A</option>
+        <option>Candidate B</option>
+        <option>Candidate C</option>
+    </select>
+
+    <button onclick="submitVote()">
+        Submit Vote
+    </button>
+
+    <p class="success" id="message"></p>
+
+    <div id="qr"></div>
+
+    <h2>📊 Live Results</h2>
+
+    <canvas id="chart"></canvas>
+
+</div>
+
+<script>
+
+let generatedOTP = "";
+let votedUsers = [];
+
+let votes = {
+    "Candidate A":0,
+    "Candidate B":0,
+    "Candidate C":0
+};
+
+function generateOTP(){
+
+    generatedOTP = Math.floor(
+        1000 + Math.random() * 9000
+    );
+
+    alert("Your OTP is: " + generatedOTP);
+}
+
+function submitVote(){
+
+    const name = document.getElementById("name").value;
+
+    const aadhaar = document.getElementById("aadhaar").value;
+
+    const email = document.getElementById("email").value;
+
+    const otpInput = document.getElementById("otpInput").value;
+
+    const candidate = document.getElementById("candidate").value;
+
+    // Empty Validation
+    if(
+        name === "" ||
+        aadhaar === "" ||
+        email === "" ||
+        otpInput === ""
+    ){
+        alert("Please fill all fields");
+        return;
+    }
+
+    // OTP Verification
+    if(otpInput != generatedOTP){
+
+        alert("Invalid OTP");
+        return;
+    }
+
+    // Fraud Detection
+    if(votedUsers.includes(aadhaar)){
+
+        alert("Fraud Detected! Already Voted");
+        return;
+    }
+
+    votedUsers.push(aadhaar);
+
+    // Add Vote
+    votes[candidate]++;
+
+    // Success Message
+    document.getElementById("message")
+    .innerHTML = "✅ Vote Submitted Successfully";
+
+    // Generate QR
+    document.getElementById("qr").innerHTML = "";
+
+    QRCode.toCanvas(document.createElement('canvas'),
+    aadhaar,
+    function(error, canvas){
+
+        if(error) console.error(error);
+
+        document.getElementById("qr")
+        .appendChild(canvas);
+    });
+
+    // Update Graph
+    updateChart();
+}
+
+let chart;
+
+function updateChart(){
+
+    const ctx = document.getElementById('chart');
+
+    if(chart){
+        chart.destroy();
+    }
+
+    chart = new Chart(ctx, {
+
+        type:'bar',
+
+        data:{
+
+            labels:[
+                'Candidate A',
+                'Candidate B',
+                'Candidate C'
+            ],
+
+            datasets:[{
+
+                label:'Votes',
+
+                data:[
+                    votes["Candidate A"],
+                    votes["Candidate B"],
+                    votes["Candidate C"]
+                ]
+            }]
+        }
+    });
+}
+
+updateChart();
+
+</script>
+
+</body>
+</html>
